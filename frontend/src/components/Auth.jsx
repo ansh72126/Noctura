@@ -210,7 +210,7 @@ export default function Auth({ onAuthSuccess }) {
 
     try {
       const username = formData.username.trim();
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
       const res = await fetch(`${API_BASE}/auth/${isLogin ? 'login' : 'signup'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

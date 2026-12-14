@@ -8,7 +8,7 @@ import.meta.env;
 
 const PIXABAY_AVATAR = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
+const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
 
 function formatPostDate(dateStr) {
   const date = new Date(dateStr);

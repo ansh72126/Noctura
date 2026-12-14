@@ -1,7 +1,7 @@
 import axios from 'axios';
 import.meta.env;
 
-const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
+const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
 
 export const fetchPostComments = async (postId) => {
   const res = await axios.get(`${API_BASE}/posts/${postId}/comments`);
