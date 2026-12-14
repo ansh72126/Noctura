@@ -5,11 +5,13 @@ export const generateTokenAndSetCookie = (userId, res) => {
         expiresIn: '15d',
     });
 
+    const isProd = process.env.NODE_ENV !== 'development';
+
     res.cookie('jwt', token, {
-        maxAge: 15 * 24 * 60 * 60 * 1000, // 15 days in ms
-        httpOnly: true, // prevent XSS attacks
-        sameSite: 'strict', // CSRF protection
-        secure: process.env.NODE_ENV !== 'development',
+        maxAge: 15 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+        sameSite: isProd ? 'none' : 'lax',
+        secure: isProd,
     });
 
     return token;
