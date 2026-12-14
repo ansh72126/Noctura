@@ -1,0 +1,13 @@
+# Backend
+backend/node_modules/
+backend/*.log
+backend/.env
+backend/dist/
+backend/build/
+
+# Frontend
+frontend/node_modules/
+frontend/build/
+frontend/dist/
+frontend/*.log
+frontend/.env
