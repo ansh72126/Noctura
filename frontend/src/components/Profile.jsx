@@ -50,7 +50,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
   const fetchProfile = async () => {
     setLoadingProfile(true);
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const res = await fetch(`${API_BASE}/users/profile/${username}`, {
         credentials: 'include',
       });
@@ -88,7 +88,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
     const fetchPosts = async () => {
       setLoadingPosts(true);
       try {
-        const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+        const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
         const res = await fetch(`${API_BASE}/posts/user/${profileUser._id}`, {
           credentials: 'include',
         });
@@ -107,7 +107,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
     const method = currentlyFollowing ? 'DELETE' : 'POST';
 
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const res = await fetch(`${API_BASE}/users/${endpoint}/${targetUserId}`, {
         method,
         credentials: 'include',
@@ -146,7 +146,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
   const handleSaveBio = async () => {
     setBioSaving(true);
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const res = await fetch(`${API_BASE}/users/profile`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -179,7 +179,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
     e.preventDefault();
     setPasswordSaving(true);
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const res = await fetch(`${API_BASE}/users/change-password`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -204,7 +204,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
     if (!file || !file.type.startsWith('image/')) return;
     setPicUploading(true);
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const formData = new FormData();
       formData.append('image', file);
       const res = await fetch(`${API_BASE}/users/profile-pic`, {
@@ -230,7 +230,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
   const handleDeleteAccount = async () => {
     setDeleteLoading(true);
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const res = await fetch(`${API_BASE}/users/account`, {
         method: 'DELETE',
         credentials: 'include',
@@ -256,7 +256,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
     setLoadingList(true);
     setListUsers([]);
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const res = await fetch(
         `${API_BASE}/users/${profileUser._id}/${type}`,
         { credentials: 'include' }
@@ -273,7 +273,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
 
   const handleDelete = async (postId) => {
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const res = await fetch(`${API_BASE}/posts/${postId}`, {
         method: 'DELETE',
         credentials: 'include',

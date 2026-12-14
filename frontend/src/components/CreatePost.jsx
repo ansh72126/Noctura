@@ -67,7 +67,7 @@ export default function CreatePost({ user }) {
     setLoading(true);
     setError('');
     try {
-      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+      const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
       const url = isEditing
         ? `${API_BASE}/posts/${editPost._id}`
         : `${API_BASE}/posts/create`;

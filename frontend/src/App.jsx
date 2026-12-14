@@ -12,7 +12,7 @@ import BottomNav from './components/BottomNav.jsx';
 function AppContent() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}`;
+  const API_BASE = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}`;
 
   useEffect(() => {
     const checkAuth = async () => {

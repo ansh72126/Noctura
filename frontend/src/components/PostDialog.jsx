@@ -5,7 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import useIsMobile from '../hooks/useIsMobile';
 import.meta.env;
 
-const API = `${import.meta.env.VITE_API_BASE}${import.meta.env.API_PATH}/posts`;
+const API = `${import.meta.env.VITE_API_BASE}${import.meta.env.VITE_API_PATH}/posts`;
 const PIXABAY_AVATAR = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
