@@ -131,7 +131,7 @@ export default function Feed({ user, onUserUpdate }) {
         display: 'block',
         width: '100%',
         margin: 0,
-        padding: '0 0 calc(70px + env(safe-area-inset-bottom))',
+        padding: '8px 8px calc(70px + env(safe-area-inset-bottom))',
         boxSizing: 'border-box',
       } : {
         display: 'flex',
@@ -144,6 +144,27 @@ export default function Feed({ user, onUserUpdate }) {
         boxSizing: 'border-box',
       }}
     >
+      {isMobile && (
+        <header
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            boxSizing: 'border-box',
+            height: 'calc(48px + env(safe-area-inset-top))',
+            paddingTop: 'env(safe-area-inset-top)',
+            margin: '-8px -8px 8px',
+            background: '#000',
+          }}
+        >
+          <img src="/Noctura-png.png" alt="" style={{ width: '28px', height: '28px' }} />
+          <span style={{ fontSize: '1.35rem', fontWeight: 800, letterSpacing: '0.02em', color: '#fff' }}>
+            Noctura
+          </span>
+        </header>
+      )}
+
       <div
         className="page-content"
         style={isMobile
@@ -184,7 +205,7 @@ export default function Feed({ user, onUserUpdate }) {
             <p style={{ fontSize: '0.9rem' }}>Create a post to get started.</p>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 0 : '24px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '8px' : '24px' }}>
             {posts.map((post) => {
               const authorObj = post.user || {};
               const authorName = authorObj.fullName || 'Anonymous';
@@ -201,7 +222,7 @@ export default function Feed({ user, onUserUpdate }) {
                   key={post._id}
                   className="glass-card"
                   style={isMobile
-                    ? { padding: '12px 16px', borderRadius: 0, borderLeft: 'none', borderRight: 'none', borderTop: 'none' }
+                    ? { padding: '10px 10px 8px' }
                     : { padding: '16px 16px 14px' }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
@@ -237,10 +258,10 @@ export default function Feed({ user, onUserUpdate }) {
 
                   {post.img && (
                     <div style={{
-                      borderRadius: isMobile ? 0 : '8px',
+                      borderRadius: '8px',
                       overflow: 'hidden',
-                      border: isMobile ? 'none' : '1px solid var(--card-border)',
-                      margin: isMobile ? '0 -16px 12px' : '0 0 12px',
+                      border: '1px solid var(--card-border)',
+                      margin: '0 0 10px',
                       background: '#000',
                     }}>
                       <img
@@ -356,7 +377,7 @@ export default function Feed({ user, onUserUpdate }) {
             <span style={{ color: 'var(--text-muted)', fontWeight: 700 }}>Suggested for you</span>
           </div>
           {!suggestions.length && <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>Follow people to see suggestions.</p>}
-          {suggestions.slice(0, 1).map((s) => (
+          {suggestions.slice(0, 5).map((s) => (
             <div key={s._id} className="suggest-row">
               <img className="suggest-ava" src={s.profilePic || PIXABAY_AVATAR} alt="" style={{ width: 36, height: 36, cursor: 'pointer' }} onClick={() => navigate(`/profile/${s.username}`)} />
               <div style={{ flex: 1, minWidth: 0 }}>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, AlertCircle, Send, Check, Image as ImageIcon, Type } from 'lucide-react';
 import ImageDropzone from './ImageDropzone.jsx';
+import useIsMobile from '../hooks/useIsMobile';
 import.meta.env;
 
 const PIXABAY_AVATAR = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png';
@@ -9,6 +10,7 @@ const PIXABAY_AVATAR = 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-pro
 export default function CreatePost({ user }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const isMobile = useIsMobile();
   const editPost = location.state?.post || null;
   const isEditing = Boolean(editPost);
   // Go back to the page the user came from (e.g. /feed); default to their profile
@@ -21,8 +23,10 @@ export default function CreatePost({ user }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Disable page scrolling while this page is open
+  // Desktop: lock page scrolling while this page is open.
+  // Phone: the page must scroll (image + caption + buttons are stacked), so no lock.
   useEffect(() => {
+    if (isMobile) return undefined;
     const html = document.documentElement;
     const body = document.body;
     const prev = { h: html.style.overflow, b: body.style.overflow };
@@ -32,7 +36,7 @@ export default function CreatePost({ user }) {
       html.style.overflow = prev.h;
       body.style.overflow = prev.b;
     };
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     return () => {
@@ -98,7 +102,15 @@ export default function CreatePost({ user }) {
   return (
     <div
       className="create-post-page"
-      style={{
+      style={isMobile ? {
+        // phone: normal scrolling page, with room for the bottom bar
+        minHeight: '100dvh',
+        boxSizing: 'border-box',
+        padding: '12px 12px calc(76px + env(safe-area-inset-bottom))',
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+      } : {
         height: '100dvh',
         maxHeight: '100dvh',
         boxSizing: 'border-box',
@@ -112,7 +124,16 @@ export default function CreatePost({ user }) {
       <form
         className="create-post-card"
         onSubmit={handleSubmit}
-        style={{
+        style={isMobile ? {
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+          maxWidth: '100%',
+          height: 'auto',
+          maxHeight: 'none',
+          margin: 0,
+          overflow: 'visible',
+        } : {
           display: 'flex',
           flexDirection: 'column',
           maxHeight: '100%',
@@ -124,7 +145,7 @@ export default function CreatePost({ user }) {
           <button
             type="button"
             onClick={() => navigate(backTo)}
-            aria-label="Back to profile"
+            aria-label="Back"
             title="Back"
             style={{
               background: 'rgba(255,255,255,0.06)',
@@ -168,13 +189,31 @@ export default function CreatePost({ user }) {
           <div style={{ width: '36px' }} aria-hidden="true" />
         </div>
 
-        <div className="create-post-grid" style={{ flex: '1 1 auto', minHeight: 0, overflow: 'hidden' }}>
-          <div className="create-post-media" style={{ minHeight: 0, overflow: 'hidden' }}>
+        <div
+          className="create-post-grid"
+          style={isMobile ? {
+            // phone: single column, image on top, details underneath
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+            overflow: 'visible',
+          } : { flex: '1 1 auto', minHeight: 0, overflow: 'hidden' }}
+        >
+          <div
+            className="create-post-media"
+            style={isMobile ? {
+              width: '100%',
+              height: '80vw',
+              maxHeight: '440px',
+              minHeight: '240px',
+              overflow: 'hidden',
+            } : { minHeight: 0, overflow: 'hidden' }}
+          >
             <ImageDropzone
               preview={hasImage ? imagePreview : null}
               onFileSelect={handleFileSelect}
               onClear={handleClearImage}
-              hint="Drag & drop a photo here (required)"
+              hint={isMobile ? 'Tap to choose a photo (required)' : 'Drag & drop a photo here (required)'}
               height="100%"
               minHeight="0"
             />
@@ -182,7 +221,12 @@ export default function CreatePost({ user }) {
 
           <div
             className="create-post-details"
-            style={{ minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+            style={isMobile ? {
+              overflow: 'visible',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+            } : { minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
               <img
@@ -210,7 +254,11 @@ export default function CreatePost({ user }) {
               </div>
             )}
 
-            <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div
+              style={isMobile
+                ? { display: 'flex', flexDirection: 'column', gap: '8px' }
+                : { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}
+            >
               <textarea
                 className="form-control"
                 rows="3"
@@ -219,8 +267,9 @@ export default function CreatePost({ user }) {
                 value={text}
                 onChange={(e) => { setText(e.target.value); if (error) setError(''); }}
                 style={{
-                  flex: 1,
-                  minHeight: 0,
+                  ...(isMobile
+                    ? { flex: 'none', height: '120px', fontSize: '16px' } // 16px stops iOS zoom-on-focus
+                    : { flex: 1, minHeight: 0 }),
                   resize: 'none',
                   background: '#0a0a0a',
                   border: '1px solid var(--card-border)',
@@ -230,7 +279,7 @@ export default function CreatePost({ user }) {
                 }}
               />
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.76rem', color: 'var(--text-muted)', flexShrink: 0 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: hasImage ? 'var(--success-text)' : 'var(--error-text)' }}>
                     <ImageIcon size={13} />
                     {hasImage ? 'Photo attached' : 'Photo required'}
@@ -244,12 +293,12 @@ export default function CreatePost({ user }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '8px', borderTop: '1px solid var(--card-border)', flexShrink: 0 }}>
+            <div style={{ display: 'flex', justifyContent: isMobile ? 'stretch' : 'flex-end', gap: '10px', paddingTop: '8px', borderTop: '1px solid var(--card-border)', flexShrink: 0 }}>
               <button
                 type="button"
                 className="btn-secondary"
                 onClick={() => navigate(backTo)}
-                style={{ padding: '9px 16px', fontSize: '0.85rem' }}
+                style={{ padding: isMobile ? '12px 16px' : '9px 16px', fontSize: '0.85rem', flex: isMobile ? 1 : undefined }}
               >
                 Cancel
               </button>
@@ -258,8 +307,9 @@ export default function CreatePost({ user }) {
                 className="btn-primary"
                 disabled={loading || !canSubmit}
                 style={{
-                  padding: '9px 18px',
+                  padding: isMobile ? '12px 18px' : '9px 18px',
                   fontSize: '0.85rem',
+                  flex: isMobile ? 2 : undefined,
                   opacity: loading || !canSubmit ? 0.55 : 1,
                   cursor: loading || !canSubmit ? 'not-allowed' : 'pointer',
                 }}
