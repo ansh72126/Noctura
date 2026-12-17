@@ -100,20 +100,27 @@ export const login = async (req, res) => {
     }
 };
 
+
 export const logout = async (req, res) => {
     try {
-        res.cookie('jwt', '', {
-            maxAge: 0,
+        res.clearCookie('jwt', {
             httpOnly: true,
-            sameSite: isProd ? 'none' : 'lax',
-            secure: isProd,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
         });
-        res.status(200).json({ message: 'Logged out successfully' });
+
+        return res.status(200).json({
+            message: 'Logged out successfully',
+        });
     } catch (error) {
-        console.log('Error in logout controller: ', error.message);
-        res.status(500).json({ error: 'Internal Server Error' });
+        console.error('Error in logout controller:', error);
+        return res.status(500).json({
+            error: 'Internal Server Error',
+        });
     }
 };
+
 
 export const getMe = async (req, res) => {
     try {
