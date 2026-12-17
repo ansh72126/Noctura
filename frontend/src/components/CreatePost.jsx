@@ -106,7 +106,7 @@ export default function CreatePost({ user }) {
         // phone: normal scrolling page, with room for the bottom bar
         minHeight: '100dvh',
         boxSizing: 'border-box',
-        padding: '12px 12px calc(76px + env(safe-area-inset-bottom))',
+        padding: '8px 8px calc(76px + env(safe-area-inset-bottom))',
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
@@ -132,6 +132,8 @@ export default function CreatePost({ user }) {
           height: 'auto',
           maxHeight: 'none',
           margin: 0,
+          padding: '10px',
+          boxSizing: 'border-box',
           overflow: 'visible',
         } : {
           display: 'flex',
@@ -141,7 +143,10 @@ export default function CreatePost({ user }) {
           overflow: 'hidden',
         }}
       >
-        <div className="create-post-header" style={{ flexShrink: 0 }}>
+        <div
+          className="create-post-header"
+          style={isMobile ? { flexShrink: 0, padding: '0 0 8px', margin: 0 } : { flexShrink: 0 }}
+        >
           <button
             type="button"
             onClick={() => navigate(backTo)}
@@ -195,7 +200,8 @@ export default function CreatePost({ user }) {
             // phone: single column, image on top, details underneath
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
+            gap: '10px',
+            padding: 0,
             overflow: 'visible',
           } : { flex: '1 1 auto', minHeight: 0, overflow: 'hidden' }}
         >
@@ -225,7 +231,8 @@ export default function CreatePost({ user }) {
               overflow: 'visible',
               display: 'flex',
               flexDirection: 'column',
-              gap: '12px',
+              gap: '10px',
+              padding: 0,
             } : { minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>

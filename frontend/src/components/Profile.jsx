@@ -3,11 +3,13 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { Camera, MoreVertical, Trash2, Pencil, Plus, KeyRound, LogOut, AlertCircle, Check, Heart, MessageCircle } from 'lucide-react';
 import UserListModal from './UserListModal.jsx';
 import PostDialog from './PostDialog.jsx';
+import useIsMobile from '../hooks/useIsMobile';
 import.meta.env;
 
 export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
   const { username } = useParams();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
 
   const [profileUser, setProfileUser] = useState(null);
   const [posts, setPosts] = useState([]);
@@ -310,11 +312,14 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
     );
   }
 
+  const tileRadius = isMobile ? '10px' : '18px';
+
   return (
     <div style={{ minHeight: '100vh', width: '100%', display: 'flex', flexDirection: 'column' }}>
       {toast && (
         <div style={{
-          position: 'fixed', top: '20px', right: '20px', zIndex: 2000,
+          position: 'fixed', top: '20px', zIndex: 2000,
+          ...(isMobile ? { left: '50%', transform: 'translateX(-50%)' } : { right: '20px' }),
           background: '#121212', border: '1px solid var(--card-border)',
           color: 'white', padding: '12px 20px', borderRadius: '8px',
           fontWeight: '600', fontSize: '0.9rem',
@@ -365,7 +370,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
         <div className="modal-overlay" onClick={closeDialog}>
           <div
             className="glass-card"
-            style={{ width: '100%', maxWidth: '420px', padding: '28px' }}
+            style={{ width: '100%', maxWidth: '420px', padding: isMobile ? '18px' : '28px', margin: isMobile ? '0 8px' : undefined }}
             onClick={(e) => e.stopPropagation()}
           >
             {dialog === 'password' ? (
@@ -385,7 +390,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                     style={{
                       background: 'var(--input-bg)', border: '1px solid var(--input-border)',
                       borderRadius: '12px', padding: '12px 14px', color: 'var(--text-main)',
-                      fontSize: '0.9rem', fontFamily: 'inherit',
+                      fontSize: isMobile ? '16px' : '0.9rem', fontFamily: 'inherit',
                     }}
                   />
                   <input
@@ -398,7 +403,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                     style={{
                       background: 'var(--input-bg)', border: '1px solid var(--input-border)',
                       borderRadius: '12px', padding: '12px 14px', color: 'var(--text-main)',
-                      fontSize: '0.9rem', fontFamily: 'inherit',
+                      fontSize: isMobile ? '16px' : '0.9rem', fontFamily: 'inherit',
                     }}
                   />
                   <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
@@ -459,11 +464,28 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
         </div>
       )}
 
-      <main className="page-wide">
+      <main
+        className="page-wide"
+        style={isMobile ? {
+          // phone: same minimal spacing as the feed cards (8px outside, 10px inside)
+          width: '100%',
+          maxWidth: '100%',
+          margin: 0,
+          padding: '8px 8px calc(70px + env(safe-area-inset-bottom))',
+          boxSizing: 'border-box',
+        } : undefined}
+      >
 
-        <div className="glass-card" style={{ padding: '32px', marginBottom: '36px', position: 'relative' }}>
+        <div
+          className="glass-card"
+          style={{
+            padding: isMobile ? '10px' : '32px',
+            marginBottom: isMobile ? '8px' : '36px',
+            position: 'relative',
+          }}
+        >
           {isOwner && (
-            <div ref={settingsRef} style={{ position: 'absolute', top: '20px', right: '20px', zIndex: 10 }}>
+            <div ref={settingsRef} style={{ position: 'absolute', top: isMobile ? '8px' : '20px', right: isMobile ? '8px' : '20px', zIndex: 10 }}>
               <button
                 type="button"
                 onClick={() => setSettingsOpen(!settingsOpen)}
@@ -517,12 +539,14 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: '28px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: isMobile ? '12px' : '28px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
 
             <div style={{ flexShrink: 0 }}>
               <div
                 style={{
-                  width: '100px', height: '100px', borderRadius: '24px',
+                  width: isMobile ? '76px' : '100px',
+                  height: isMobile ? '76px' : '100px',
+                  borderRadius: isMobile ? '20px' : '24px',
                   overflow: 'hidden', position: 'relative',
                   border: avatarDragging ? '2px solid var(--accent)' : '2px solid var(--card-border)',
                   cursor: isOwner ? 'pointer' : 'default',
@@ -583,16 +607,22 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                   />
                 )}
               </div>
-              {isOwner && (
+              {isOwner && !isMobile && (
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.72rem', textAlign: 'center', marginTop: '6px' }}>
                   Drag & drop or click
                 </p>
               )}
             </div>
 
-            <div style={{ flex: 1, minWidth: '200px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                <h1 style={{ fontSize: '1.6rem', fontWeight: '800', margin: 0 }}>{profileUser.fullName}</h1>
+            <div style={{ flex: 1, minWidth: isMobile ? 0 : '200px' }}>
+              <div
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '4px',
+                  // keep the name clear of the options button on phones
+                  paddingRight: isMobile && isOwner ? '44px' : 0,
+                }}
+              >
+                <h1 style={{ fontSize: isMobile ? '1.25rem' : '1.6rem', fontWeight: '800', margin: 0 }}>{profileUser.fullName}</h1>
                 {isOwner && (
                   <span style={{
                     background: 'var(--success-bg)', color: 'var(--success-text)',
@@ -607,13 +637,13 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
               </p>
 
               {isOwner && profileUser.email && (
-                <p style={{ color: 'var(--accent)', fontSize: '0.88rem', marginBottom: '10px' }}>
+                <p style={{ color: 'var(--accent)', fontSize: '0.88rem', marginBottom: '10px', wordBreak: 'break-all' }}>
                   {profileUser.email}
                 </p>
               )}
 
               {/* Bio section */}
-              <div style={{ marginBottom: '14px' }}>
+              <div style={{ marginBottom: isMobile ? '10px' : '14px' }}>
                 {isOwner && editingBio ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <textarea
@@ -624,12 +654,13 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                       rows={3}
                       style={{
                         width: '100%',
+                        boxSizing: 'border-box',
                         background: 'var(--input-bg)',
                         border: '1px solid var(--input-border)',
                         borderRadius: '12px',
                         color: 'var(--text-main)',
                         padding: '10px 14px',
-                        fontSize: '0.9rem',
+                        fontSize: isMobile ? '16px' : '0.9rem',
                         resize: 'vertical',
                         fontFamily: 'inherit',
                       }}
@@ -659,7 +690,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                   </div>
                 ) : (
                   <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <p style={{ color: '#cbd5e1', fontSize: '0.95rem', lineHeight: '1.4', margin: 0, flex: 1 }}>
+                    <p style={{ color: '#cbd5e1', fontSize: '0.95rem', lineHeight: '1.4', margin: 0, flex: 1, wordBreak: 'break-word' }}>
                       {profileUser.bio || (isOwner ? 'No bio yet.' : '')}
                     </p>
                     {isOwner && (
@@ -696,7 +727,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                     fontSize: '0.88rem',
                     fontWeight: '700',
                     cursor: followLoading ? 'wait' : 'pointer',
-                    marginBottom: '14px',
+                    marginBottom: isMobile ? '10px' : '14px',
                     opacity: followLoading ? 0.7 : 1,
                   }}
                 >
@@ -704,8 +735,8 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                 </button>
               )}
 
-              {/* Stats — clickable followers/following */}
-              <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', fontSize: '0.9rem' }}>
+              {/* Stats: clickable followers/following */}
+              <div style={{ display: 'flex', gap: isMobile ? '16px' : '20px', flexWrap: 'wrap', fontSize: '0.9rem' }}>
                 <button
                   type="button"
                   onClick={() => openListModal('followers')}
@@ -737,7 +768,16 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
           </div>
         </div>
 
-        <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '16px', letterSpacing: '0.05em' }}>
+        <h3
+          style={{
+            fontSize: isMobile ? '0.9rem' : '1.1rem',
+            fontWeight: '700',
+            color: 'var(--text-muted)',
+            margin: isMobile ? '0 0 8px 2px' : undefined,
+            marginBottom: isMobile ? '8px' : '16px',
+            letterSpacing: '0.05em',
+          }}
+        >
           {isOwner ? 'YOUR POSTS' : `${profileUser.username.toUpperCase()}'S POSTS`}
         </h3>
 
@@ -750,7 +790,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: '12px',
+            gap: isMobile ? '6px' : '12px',
           }}>
             {isOwner && (
               <div
@@ -758,7 +798,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
                 title="Create New Post"
                 style={{
                   aspectRatio: '1 / 1',
-                  borderRadius: '18px',
+                  borderRadius: tileRadius,
                   border: '2px dashed var(--card-border)',
                   background: 'rgba(255,255,255,0.03)',
                   display: 'flex', flexDirection: 'column',
@@ -791,7 +831,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
             )}
 
             {posts.map((post) => (
-              <PostTile key={post._id} post={post} onOpen={() => setSelectedPost(post)} />
+              <PostTile key={post._id} post={post} radius={tileRadius} onOpen={() => setSelectedPost(post)} />
             ))}
           </div>
         )}
@@ -801,7 +841,7 @@ export default function Profile({ loggedInUser, onUserUpdate, onLogout }) {
   );
 }
 
-function PostTile({ post, onOpen }) {
+function PostTile({ post, onOpen, radius = '18px' }) {
   const [hovered, setHovered] = useState(false);
   const likeCount = Array.isArray(post.likes) ? post.likes.length : 0;
   const commentCount = post.commentsCount ?? post.commentCount ?? post.comments?.length ?? 0;
@@ -813,7 +853,7 @@ function PostTile({ post, onOpen }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         aspectRatio: '1 / 1',
-        borderRadius: '18px',
+        borderRadius: radius,
         overflow: 'hidden',
         position: 'relative',
         background: post.img ? '#000' : '#1a1a1a',
