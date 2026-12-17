@@ -1,29 +1,38 @@
 
 {
-    "$schema": "https://openapi.vercel.sh/vercel.json",
-    "services": {
-      "backend": {
-        "root": "backend",
-        "runtime": "container"
-      },
-      "frontend": {
-        "root": "frontend",
-        "framework": "vite"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+
+  "services": {
+    "backend": {
+      "root": "backend",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    },
+
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
+    }
+  },
+
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
       }
     },
-    "rewrites": [
-      {
-        "source": "/api/(.*)",
-        "destination": {
-          "service": "backend"
-        }
-      },
-      {
-        "source": "/(.*)",
-        "destination": {
-          "service": "frontend"
-        }
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "frontend"
       }
-    ]
-  }
-  
+    }
+  ]
+}
